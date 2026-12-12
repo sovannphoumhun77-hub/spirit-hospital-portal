@@ -1,0 +1,674 @@
+<!-- LOGIN & HOSPITAL SELECTION -->
+@if (!currentHospital) {
+  <div class="login-screen">
+    <div class="login-shell anim-enter">
+      <div class="login-hero">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+          <div class="hero-pill">{{ t('CAMHEALTH HOSPITAL NETWORK', 'បណ្តាញមន្ទីរពេទ្យ CAMHEALTH') }}</div>
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button type="button" [class.lang-active]="lang === 'en'" (click)="setLang('en')">EN</button>
+            <button type="button" [class.lang-active]="lang === 'km'" (click)="setLang('km')">ខ្មែរ</button>
+          </div>
+        </div>
+        <h1>{{ t('Hospital Portal', 'គេហទំព័រមន្ទីរពេទ្យ') }}</h1>
+        <p>{{ t('Verified Hospitals • Patient Profiles • Live Queue • Referrals', 'មន្ទីរពេទ្យទទួលស្គាល់ • ប្រវត្តិអ្នកជំងឺ • ជួររង់ចាំ • ការបញ្ជូន') }}</p>
+      </div>
+
+      <div class="login-card">
+        <h2>{{ t('Sign In', 'ចូលប្រើប្រាស់') }}</h2>
+
+        <div class="hospital-cards">
+          @for (h of presetHospitals; track h.id) {
+            <button type="button" class="hosp-login-btn" (click)="enterPortal(h)">
+              <div class="hosp-logo-svg" [style.background]="h.color">
+                @if (h.logoType === 'shield') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-4z"/><path d="M12 8v8M8 12h8"/></svg>
+                } @else if (h.logoType === 'heart') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-7-4.5-9-9.5C1.5 7.5 4.5 4 8 4c2 0 3.3 1 4 2.2C12.7 5 14 4 16 4c3.5 0 6.5 3.5 5 7.5-2 5-9 9.5-9 9.5z"/><path d="M7 12h2.5l1.5-3 2 6 1.5-3H17"/></svg>
+                } @else {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M12 8v8M8 12h8"/></svg>
+                }
+              </div>
+              <div>
+                <div class="hosp-name">{{ h.name }}</div>
+                <div class="hosp-meta">{{ h.code }} • {{ h.tier }}</div>
+              </div>
+              <span class="hosp-arrow">→</span>
+            </button>
+          }
+        </div>
+
+        <div class="divider"><span>{{ t('OR REGISTER NEW CLINIC', 'ឬ ចុះឈ្មោះគ្លីនិកថ្មី') }}</span></div>
+
+        <form class="ekyb-form" (ngSubmit)="submitEkyb()">
+          <input [(ngModel)]="ekybName" name="ekybName" type="text" [placeholder]="t('Hospital / Clinic Name', 'ឈ្មោះមន្ទីរពេទ្យ ឬគ្លីនិក')" required />
+          <div class="ekyb-row">
+            <input [(ngModel)]="ekybLicense" name="ekybLicense" type="text" [placeholder]="t('MoH License #', 'លេខអាជ្ញាប័ណ្ណក្រសួង')" required />
+            <input [(ngModel)]="ekybReg" name="ekybReg" type="text" [placeholder]="t('Business Reg #', 'លេខចុះបញ្ជី')" required />
+          </div>
+          <button type="submit" class="btn-primary full">{{ t('Register & Enter Portal', 'ចុះឈ្មោះ និងចូលប្រើ') }}</button>
+        </form>
+      </div>
+    </div>
+  </div>
+} @else {
+  <!-- HOSPITAL WORKSPACE -->
+  <div class="app-layout" [style.--primary]="currentHospital.color">
+    <aside class="sidebar">
+      <div class="sb-brand">
+        <div class="sb-logo-svg" [style.background]="currentHospital.color">
+          @if (currentHospital.logoType === 'shield') {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-4z"/><path d="M12 8v8M8 12h8"/></svg>
+          } @else if (currentHospital.logoType === 'heart') {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-7-4.5-9-9.5C1.5 7.5 4.5 4 8 4c2 0 3.3 1 4 2.2C12.7 5 14 4 16 4c3.5 0 6.5 3.5 5 7.5-2 5-9 9.5-9 9.5z"/><path d="M7 12h2.5l1.5-3 2 6 1.5-3H17"/></svg>
+          } @else if (currentHospital.logoType === 'clinic') {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M12 8v8M8 12h8"/></svg>
+          } @else {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7v10M7 12h10"/></svg>
+          }
+        </div>
+        <div>
+          <div class="sb-title">{{ currentHospital.name }}</div>
+          <div class="sb-sub">{{ currentHospital.code }}</div>
+        </div>
+      </div>
+
+      <div class="ekyb-badge-box">
+        <span class="ekyb-dot"></span>
+        <span>{{ t('Verified Hospital', 'មន្ទីរពេទ្យទទួលស្គាល់') }}</span>
+      </div>
+
+      <nav class="sb-nav">
+        <button class="nav-btn" [class.active]="activeTab === 'queue'" (click)="activeTab = 'queue'">
+          <span>{{ t('Live Queue', 'ជួររង់ចាំផ្ទាល់') }}</span>
+          <span class="sb-badge">{{ overview?.appointments?.length ?? 0 }}</span>
+        </button>
+        <button class="nav-btn" [class.active]="activeTab === 'ekyc'" (click)="activeTab = 'ekyc'">
+          <span>{{ t('Patient Profile', 'ប្រវត្តិអ្នកជំងឺ') }}</span>
+          <span class="sb-badge">{{ t('Care', 'ព្យាបាល') }}</span>
+        </button>
+        <button class="nav-btn" [class.active]="activeTab === 'referrals'" (click)="activeTab = 'referrals'">
+          <span>{{ t('Referrals', 'ការបញ្ជូន') }}</span>
+          <span class="sb-badge">{{ overview?.referrals?.length ?? 0 }}</span>
+        </button>
+        <button class="nav-btn" [class.active]="activeTab === 'integration'" (click)="activeTab = 'integration'">
+          <span>{{ t('Hospital & Beds', 'មន្ទីរពេទ្យ និងគ្រែ') }}</span>
+          <span class="sb-badge">{{ activeFacility?.availableBeds ?? 18 }}</span>
+        </button>
+      </nav>
+
+      <div class="sb-actions">
+        <button type="button" class="sb-action-btn primary" (click)="callNextPatient()">▶ {{ t('Call Next', 'ហៅបន្ទាប់') }}</button>
+        <button type="button" class="sb-action-btn" (click)="intakeOpen = true">+ {{ t('Walk-In Patient', 'ចុះឈ្មោះផ្ទាល់') }}</button>
+        <button type="button" class="sb-action-btn" (click)="activeTab = 'ekyc'">👤 {{ t('Find Patient', 'ស្វែងរកអ្នកជំងឺ') }}</button>
+        <button type="button" class="sb-action-btn" (click)="leavePortal()">⇄ {{ t('Switch Hospital', 'ប្តូរមន្ទីរពេទ្យ') }}</button>
+        <a class="sb-action-link" href="http://localhost:4200" target="_blank" rel="noopener">🏛 {{ t('MoH Hub (:4200)', 'មជ្ឈមណ្ឌលក្រសួង (:4200)') }}</a>
+      </div>
+
+      <div class="sb-footer">
+        <span class="live-dot pulse"></span>
+        <span>{{ t('LIVE', 'ផ្ទាល់') }} • {{ lastSyncedAt || '3s' }}</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-brand">
+          <div class="top-logo-svg" [style.background]="currentHospital.color">
+            @if (currentHospital.logoType === 'shield') {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-4z"/><path d="M12 8v8M8 12h8"/></svg>
+            } @else if (currentHospital.logoType === 'heart') {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-7-4.5-9-9.5C1.5 7.5 4.5 4 8 4c2 0 3.3 1 4 2.2C12.7 5 14 4 16 4c3.5 0 6.5 3.5 5 7.5-2 5-9 9.5-9 9.5z"/><path d="M7 12h2.5l1.5-3 2 6 1.5-3H17"/></svg>
+            } @else if (currentHospital.logoType === 'clinic') {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M12 8v8M8 12h8"/></svg>
+            } @else {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7v10M7 12h10"/></svg>
+            }
+          </div>
+          <div>
+            <h1>{{ currentHospital.name }}</h1>
+            <p>{{ currentHospital.tier }} • {{ activeStaff.name }} ({{ roleLabel(staffRole) }} • {{ activeStaff.license }})</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <!-- Staff Role Switcher -->
+          <div class="rbac-switch">
+            @for (sr of staffRoles; track sr.role) {
+              <button
+                type="button"
+                [class.rbac-on]="staffRole === sr.role"
+                (click)="setStaffRole(sr.role)">
+                {{ roleLabel(sr.role) }}
+              </button>
+            }
+          </div>
+
+          <!-- Khmer / English Toggle -->
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button type="button" [class.lang-active]="lang === 'en'" (click)="setLang('en')">EN</button>
+            <button type="button" [class.lang-active]="lang === 'km'" (click)="setLang('km')">ខ្មែរ</button>
+          </div>
+
+          <button type="button" class="btn-outline" (click)="intakeOpen = true">+ {{ t('Walk-In', 'ចុះឈ្មោះ') }}</button>
+          <button type="button" class="btn-outline" (click)="loadOverview()">{{ t('Sync', 'ធ្វើបច្ចុប្បន្នភាព') }}</button>
+          <button type="button" class="btn-outline" (click)="leavePortal()">{{ t('Log Out', 'ចាកចេញ') }}</button>
+        </div>
+      </header>
+
+      @if (toastMsg) {
+        <div class="toast anim-toast">{{ toastMsg }}</div>
+      }
+
+      <!-- KPI ROW -->
+      <section class="kpi-grid">
+        <div class="kpi-card anim-card">
+          <div class="kpi-label">{{ t('Active Queue', 'ជួររង់ចាំ') }}</div>
+          <div class="kpi-value">{{ overview?.stats?.activeQueue ?? 0 }}</div>
+        </div>
+        <div class="kpi-card anim-card">
+          <div class="kpi-label">{{ t('Checked-In', 'បានមកដល់') }}</div>
+          <div class="kpi-value green">{{ overview?.stats?.checkedIn ?? 0 }}</div>
+        </div>
+        <div class="kpi-card anim-card">
+          <div class="kpi-label">{{ t('NSSF Passes', 'បណ្ណ ប.ស.ស.') }}</div>
+          <div class="kpi-value blue">{{ overview?.stats?.nssfCovered ?? 0 }}</div>
+        </div>
+        <div class="kpi-card anim-card">
+          <div class="kpi-label">{{ t('ER Beds', 'គ្រែទំនេរ') }}</div>
+          <div class="kpi-value">{{ activeFacility?.availableBeds ?? 18 }}</div>
+        </div>
+      </section>
+
+      <!-- TAB 1: LIVE QUEUE -->
+      @if (activeTab === 'queue') {
+        <section class="panel anim-enter">
+          <div class="panel-header">
+            <h2>{{ t('Live Queue', 'ជួររង់ចាំផ្ទាល់') }}</h2>
+            <div class="controls-row">
+              <input [(ngModel)]="queueSearch" type="text" class="search-input" [placeholder]="t('Search patient or #queue...', 'ស្វែងរកអ្នកជំងឺ ឬលេខ...')" />
+              <select [(ngModel)]="queueFilter" class="select-input">
+                <option value="ALL">{{ t('All', 'ទាំងអស់') }}</option>
+                <option value="Confirmed">{{ t('Confirmed', 'បានបញ្ជាក់') }}</option>
+                <option value="Doctor Updated">{{ t('Serving', 'កំពុងហៅ') }}</option>
+                <option value="Completed">{{ t('Completed', 'បានបញ្ចប់') }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>{{ t('Queue', 'លេខ') }}</th>
+                  <th>{{ t('Patient', 'អ្នកជំងឺ') }}</th>
+                  <th>{{ t('Doctor', 'គ្រូពេទ្យ') }}</th>
+                  <th>{{ t('Schedule', 'ថ្ងៃម៉ោង') }}</th>
+                  <th>{{ t('Coverage', 'ការបង់ប្រាក់') }}</th>
+                  <th>{{ t('Status', 'ស្ថានភាព') }}</th>
+                  <th>{{ t('Actions', 'សកម្មភាព') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (a of filteredAppointments; track a.id) {
+                  <tr class="row-anim">
+                    <td>
+                      <span class="queue-badge">{{ a.queueNumber }}</span>
+                      @if (a.checkedIn) {
+                        <div class="checked-pill">{{ t('Checked In', 'បានមកដល់') }}</div>
+                      }
+                    </td>
+                    <td>
+                      <strong>{{ a.memberName }}</strong>
+                      <div class="muted">{{ a.person }}</div>
+                    </td>
+                    <td>
+                      <strong>{{ a.doctor }}</strong>
+                      <div class="muted">{{ a.room || 'Room 102' }}</div>
+                    </td>
+                    <td>
+                      <div>{{ a.dateLabel }}</div>
+                      <div class="muted">{{ a.time }}</div>
+                    </td>
+                    <td><span class="badge-green">{{ a.feeText || '0 KHR • NSSF' }}</span></td>
+                    <td><span class="status-pill">{{ statusLabel(a.status) }}</span></td>
+                    <td>
+                      <div class="action-btns">
+                        <button type="button" class="btn-sm" [class.btn-green]="!a.checkedIn" [class.btn-outline]="a.checkedIn" (click)="handleCheckIn(a)">
+                          {{ a.checkedIn ? t('Undo', 'ដកចេញ') : t('Check In', 'មកដល់') }}
+                        </button>
+                        <button type="button" class="btn-sm btn-blue" (click)="handleStatus(a, 'Confirmed')">{{ t('Confirm', 'បញ្ជាក់') }}</button>
+                        <button type="button" class="btn-sm btn-slate" (click)="handleStatus(a, 'Completed')">{{ t('Complete', 'រួចរាល់') }}</button>
+                        <button type="button" class="btn-sm btn-outline" (click)="openEkycFor(a.memberId)">{{ t('Profile', 'ប្រវត្តិ') }}</button>
+                        <button type="button" class="btn-sm btn-outline" (click)="openChat(a)">{{ t('Chat', 'សារ') }}</button>
+                      </div>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr><td colspan="7" class="empty-cell">{{ t('No appointments yet', 'មិនទាន់មានអ្នកណាត់ជួបទេ') }}</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      }
+
+      <!-- TAB 2: TWO-MODE PATIENT CARE (MY HOSPITAL vs TRANSFERRED) + UNIVERSAL ID SEARCH -->
+      @if (activeTab === 'ekyc') {
+        <section class="panel anim-enter">
+          <div class="mode-header">
+            <div>
+              <h2>{{ t('Patient Profile & Care', 'ប្រវត្តិ និងការព្យាបាលអ្នកជំងឺ') }}</h2>
+            </div>
+            <div class="mode-switcher">
+              <button
+                type="button"
+                class="mode-btn"
+                [class.mode-active]="patientCareMode === 'local'"
+                (click)="patientCareMode = 'local'">
+                🏥 {{ t('My Hospital Patients', 'អ្នកជំងឺនៅមន្ទីរពេទ្យនេះ') }} ({{ localPatients.length }})
+              </button>
+              <button
+                type="button"
+                class="mode-btn"
+                [class.mode-active]="patientCareMode === 'transfer'"
+                (click)="patientCareMode = 'transfer'">
+                ⇄ {{ t('From Another Hospital', 'ផ្ទេរមកពីមន្ទីរពេទ្យផ្សេង') }} ({{ transferReferrals.length }})
+              </button>
+            </div>
+          </div>
+
+          <!-- Universal ID Card / NSSF / IDPoor / Health ID Search Bar -->
+          <div class="universal-search-box">
+            <div class="id-type-pills">
+              <button type="button" [class.id-pill-on]="searchIdType === 'ALL'" (click)="searchIdType = 'ALL'">{{ t('All IDs', 'គ្រប់បណ្ណ') }}</button>
+              <button type="button" [class.id-pill-on]="searchIdType === 'NID'" (click)="searchIdType = 'NID'">{{ t('National ID Card', 'អត្តសញ្ញាណប័ណ្ណ') }}</button>
+              <button type="button" [class.id-pill-on]="searchIdType === 'NSSF'" (click)="searchIdType = 'NSSF'">{{ t('NSSF ID', 'បណ្ណ ប.ស.ស.') }}</button>
+              <button type="button" [class.id-pill-on]="searchIdType === 'IDPOOR'" (click)="searchIdType = 'IDPOOR'">{{ t('IDPoor Card', 'បណ្ណក្រីក្រ') }}</button>
+              <button type="button" [class.id-pill-on]="searchIdType === 'HEALTH_ID'" (click)="searchIdType = 'HEALTH_ID'">{{ t('Health ID', 'លេខសុខភាព') }}</button>
+            </div>
+
+            <div class="ekyc-search-row" style="margin-top: 10px;">
+              <input
+                [(ngModel)]="ekycQuery"
+                type="text"
+                class="search-input wide-search"
+                [placeholder]="searchPlaceholder"
+                (keyup.enter)="verifyPatientEkyc(ekycQuery)" />
+              <button type="button" class="btn-primary" (click)="verifyPatientEkyc(ekycQuery)">{{ t('Find Patient', 'ស្វែងរក') }}</button>
+            </div>
+
+            <div class="quick-id-row">
+              <span class="muted">{{ t('Quick select:', 'ជ្រើសរើសរហ័ស៖') }}</span>
+              <button type="button" class="chip-link" (click)="searchIdType = 'NID'; ekycQuery = 'ASSIGNED-ID-0062'; verifyPatientEkyc('ASSIGNED-ID-0062')">{{ t('ID Card', 'អត្តសញ្ញាណប័ណ្ណ') }}: ASSIGNED-ID-0062</button>
+              <button type="button" class="chip-link" (click)="searchIdType = 'NSSF'; ekycQuery = 'COVERAGE-REF-0002'; verifyPatientEkyc('COVERAGE-REF-0002')">{{ t('NSSF', 'ប.ស.ស.') }}: COVERAGE-REF-0002</button>
+              <button type="button" class="chip-link" (click)="searchIdType = 'IDPOOR'; ekycQuery = 'HOUSEHOLD-0001'; verifyPatientEkyc('HOUSEHOLD-0001')">{{ t('IDPoor', 'បណ្ណក្រីក្រ') }}: HOUSEHOLD-0001</button>
+              <button type="button" class="chip-link" (click)="searchIdType = 'HEALTH_ID'; ekycQuery = 'PERSON-0001'; verifyPatientEkyc('PERSON-0001')">{{ t('Health ID', 'លេខសុខភាព') }}: PERSON-0001</button>
+            </div>
+          </div>
+
+          <!-- Roster Strip Based on Selected Care Mode -->
+          @if (patientCareMode === 'local') {
+            <div class="roster-strip">
+              <div class="roster-label">{{ t('Patients Visiting', 'អ្នកជំងឺមកពិនិត្យនៅ') }} {{ currentHospital.name }}</div>
+              <div class="roster-cards">
+                @for (lp of localPatients; track lp.id) {
+                  <button
+                    type="button"
+                    class="roster-card"
+                    [class.roster-on]="ekycPatient?.healthId === lp.healthId"
+                    (click)="ekycQuery = lp.healthId; verifyPatientEkyc(lp.healthId, t('Local Hospital Visit', 'អ្នកជំងឺក្នុងមន្ទីរពេទ្យ'))">
+                    <strong>{{ lp.name }}</strong>
+                    <span class="muted">{{ lp.healthId }} • {{ lp.nationalId }}</span>
+                    <span class="roster-tag">{{ lp.latestDate }}</span>
+                  </button>
+                } @empty {
+                  <div class="muted">{{ t('Use Search above or + Walk-In to register a patient here.', 'ប្រើប្រអប់ស្វែងរកខាងលើ ឬ + ចុះឈ្មោះផ្ទាល់។') }}</div>
+                }
+              </div>
+            </div>
+          } @else {
+            <div class="roster-strip transfer-strip">
+              <div class="roster-label">{{ t('Patients Transferred From Other Hospitals', 'អ្នកជំងឺផ្ទេរមកពីមន្ទីរពេទ្យផ្សេង') }}</div>
+              <div class="roster-cards">
+                @for (tr of transferReferrals; track tr.id) {
+                  <button
+                    type="button"
+                    class="roster-card transfer"
+                    [class.roster-on]="ekycPatient?.healthId === tr.healthId"
+                    (click)="openTransferPatient(tr.healthId, t('From ', 'ផ្ទេរមកពី ') + tr.fromHospitalName)">
+                    <div class="tr-top">
+                      <strong>{{ tr.memberName }}</strong>
+                      <span class="tr-urg">{{ tr.urgency }}</span>
+                    </div>
+                    <span class="muted">{{ tr.fromHospitalName }} → {{ currentHospital.name }}</span>
+                    <span class="roster-tag">{{ tr.healthId }} • {{ tr.specialty }}</span>
+                  </button>
+                }
+                @for (tp of transferPatients; track tp.id) {
+                  <button
+                    type="button"
+                    class="roster-card transfer"
+                    [class.roster-on]="ekycPatient?.healthId === tp.healthId"
+                    (click)="openTransferPatient(tp.healthId, t('Prior Visit: ', 'ធ្លាប់ព្យាបាលនៅ៖ ') + tp.latestHospital)">
+                    <strong>{{ tp.name }}</strong>
+                    <span class="muted">{{ t('From:', 'មកពី៖') }} {{ tp.latestHospital }}</span>
+                    <span class="roster-tag">{{ tp.healthId }} • {{ tp.nationalId }}</span>
+                  </button>
+                }
+              </div>
+            </div>
+          }
+
+          @if (ekycLoading) {
+            <div class="muted">{{ t('Loading patient profile...', 'កំពុងទាញយកព័ត៌មានអ្នកជំងឺ...') }}</div>
+          } @else if (ekycError) {
+            <div class="ekyc-card" style="color:#b91c1c;">{{ ekycError }}</div>
+          } @else if (ekycPatient) {
+            <div class="ekyc-card">
+              <div class="ekyc-top">
+                <div class="profile-head">
+                  <img class="profile-avatar" [src]="getPatientAvatar(ekycPatient)" [alt]="ekycPatient.name" />
+                  <div>
+                    <strong class="ekyc-name">{{ ekycPatient.name }} ({{ ekycPatient.khmer }})</strong>
+                    <div class="muted">{{ ekycPatient.age }} • {{ ekycPatient.gender }} • {{ ekycPatient.healthId }}</div>
+                    <div class="muted" style="margin-top:2px;">{{ t('Address:', 'អាសយដ្ឋាន៖') }} {{ ekycPatient.address }}</div>
+                  </div>
+                </div>
+                <div class="top-badges-col">
+                  <span class="badge-green">✓ {{ t('Verified • NSSF Free Care', 'ផ្ទៀងផ្ទាត់រួច • ប.ស.ស. ឥតគិតថ្លៃ') }}</span>
+                  @if (matchedByLabel) {
+                    <span class="badge-blue">{{ matchedByLabel }}</span>
+                  }
+                  @if (isTransferredPatient(ekycPatient) && (ekycPatient.visitedHospitals?.length ?? 0) > 0) {
+                    <span class="badge-amber">⇄ {{ t('Visited:', 'ធ្លាប់ទៅ៖') }} {{ ekycPatient.visitedHospitals!.join(', ') }}</span>
+                  }
+                </div>
+              </div>
+
+              <!-- BEFORE CONSENT: Identity, ID Card, NSSF/IDPoor & Visit/Transfer Time Only -->
+              <div class="ekyc-grid">
+                <div class="ekyc-field"><label>{{ t('Patient Name', 'ឈ្មោះអ្នកជំងឺ') }}</label><strong>{{ ekycPatient.name }}</strong></div>
+                <div class="ekyc-field"><label>{{ t('National ID / Health ID', 'អត្តសញ្ញាណប័ណ្ណ / លេខសុខភាព') }}</label><strong>{{ ekycPatient.nationalId || 'Verified' }} • {{ ekycPatient.healthId }}</strong></div>
+                <div class="ekyc-field">
+                  <label>{{ patientCareMode === 'transfer' || isTransferredPatient(ekycPatient) ? t('From Hospital', 'មកពីមន្ទីរពេទ្យ') : t('Visit Time', 'ពេលវេលាណាត់ជួប') }}</label>
+                  <strong>{{ patientCareMode === 'transfer' || isTransferredPatient(ekycPatient) ? getOriginHospital(ekycPatient) : getNextVisitLabel(ekycPatient) }}</strong>
+                </div>
+
+                @if (ekycCoverage; as cov) {
+                  <div class="ekyc-field"><label>{{ t('NSSF ID', 'លេខ ប.ស.ស.') }}</label><strong>{{ cov.nssfEligible ? cov.nssfRef : (ekycPatient.nssfNumber || 'N/A') }}</strong></div>
+                  <div class="ekyc-field"><label>{{ t('IDPoor Card', 'បណ្ណក្រីក្រ') }}</label><strong>{{ cov.idPoorEligible ? cov.idPoorRef : t('Pending', 'កំពុងពិនិត្យ') }}</strong></div>
+                }
+
+                @if (consentUnlocked) {
+                  <div class="ekyc-field"><label>{{ t('Blood Type', 'ក្រុមឈាម') }}</label><strong style="color:#b91c1c;">{{ ekycPatient.blood || 'O+' }}</strong></div>
+                  <div class="ekyc-field"><label>{{ t('Allergies & Alerts', 'ប្រតិកម្មថ្នាំ និងការព្រមាន') }}</label><strong style="color:#b91c1c;">{{ ekycPatient.alerts.length ? ekycPatient.alerts[0].title : t('None', 'គ្មាន') }}</strong></div>
+                }
+              </div>
+
+              @if (!consentUnlocked) {
+                <div class="consent-lock-box anim-enter">
+                  <div>
+                    <strong>🔒 {{ t('Patient Privacy Protection', 'ការការពារភាពឯកជនអ្នកជំងឺ') }}</strong>
+                    <div class="muted" style="margin-top:3px;">
+                      {{ t('Ask the patient to unlock their medical history with fingerprint or phone QR:', 'សូមឱ្យអ្នកជំងឺស្កេនម្រាមដៃ ឬ QR ទូរស័ព្ទ ដើម្បីអនុញ្ញាតឱ្យមើលប្រវត្តិជំងឺ៖') }}
+                    </div>
+                  </div>
+                  <div class="consent-btns">
+                    <button type="button" class="btn-primary" (click)="unlockWithFingerprint()">👆 {{ t('Fingerprint Scanner', 'ស្កេនម្រាមដៃ') }}</button>
+                    <button type="button" class="btn-outline" (click)="openQrUnlock()">📱 {{ t('Show Hospital QR', 'បង្ហាញ QR មន្ទីរពេទ្យ') }}</button>
+                  </div>
+                </div>
+              } @else {
+                <div class="consent-active-bar anim-enter">
+                  <div>
+                    <strong>
+                      🔓 {{ t('Patient Approved', 'អ្នកជំងឺបានអនុញ្ញាត') }} ({{ consentMethod === 'fingerprint' ? t('Fingerprint', 'ម្រាមដៃ') : t('Phone QR + Bluetooth (< 2m)', 'QR + Bluetooth នៅជិត (< ២ម)') }} • 15 {{ t('min', 'នាទី') }})
+                    </strong>
+                    <div style="font-size: 11.5px; opacity: 0.9; margin-top: 2px;">
+                      {{ roleLabel(staffRole) }} ({{ activeStaff.name }}) • {{ t(activeStaff.purpose, activeStaff.purposeKm) }}
+                    </div>
+                  </div>
+                  <button type="button" class="btn-sm btn-slate" (click)="lockPatientData()">🔒 {{ t('Lock Data', 'ចាក់សោវិញ') }}</button>
+                </div>
+
+                <!-- Role-Filtered Medical History & Medicines -->
+                <div class="history-grid">
+                  <div class="history-box">
+                    <h4>{{ t('Recent Medical History', 'ប្រវត្តិពិនិត្យជំងឺ') }}</h4>
+                    @if (canViewDoctorNotes) {
+                      @for (rec of ekycPatient.records; track rec.id) {
+                        <div class="history-item">
+                          <strong>{{ rec.title }}</strong>
+                          <div class="muted">{{ rec.date }} • {{ rec.hospital }} • {{ rec.doctor }}</div>
+                          <div class="history-note">{{ rec.note }}</div>
+                        </div>
+                      } @empty {
+                        <div class="muted">{{ t('No medical records yet', 'មិនទាន់មានកំណត់ត្រាទេ') }}</div>
+                      }
+                    } @else {
+                      <div class="rbac-locked-box">
+                        🔒 <strong>{{ t('Doctor Access Only', 'សម្រាប់តែវេជ្ជបណ្ឌិត') }}</strong>
+                        <div class="muted">{{ t('Only doctors can read private medical notes.', 'មានតែវេជ្ជបណ្ឌិតប៉ុណ្ណោះដែលអាចមើលកំណត់ត្រាជំងឺ។') }}</div>
+                      </div>
+                    }
+                  </div>
+
+                  <div class="history-box">
+                    <h4>{{ t('Lab Results & Active Medicines', 'លទ្ធផលពិនិត្យ និងថ្នាំកំពុងប្រើ') }}</h4>
+                    @if (canViewLabs) {
+                      @for (lab of ekycPatient.labs; track lab.id) {
+                        <div class="history-item">
+                          <strong>{{ lab.name }}: {{ lab.result }}</strong>
+                          <div class="muted">{{ lab.date }} • {{ lab.status }}</div>
+                        </div>
+                      }
+                    } @else {
+                      <div class="rbac-locked-box" style="margin-bottom: 8px;">
+                        🔒 <strong>{{ t('Doctor Access Only', 'សម្រាប់តែវេជ្ជបណ្ឌិត') }}</strong>
+                        <div class="muted">{{ t('Lab results are visible to doctors only.', 'លទ្ធផលតេស្តឈាមសម្រាប់តែវេជ្ជបណ្ឌិត។') }}</div>
+                      </div>
+                    }
+
+                    @if (canViewMeds) {
+                      @for (med of ekycPatient.meds; track med.id) {
+                        <div class="history-item">
+                          <strong>💊 {{ med.name }}</strong>
+                          <div class="muted">{{ med.dose }} • {{ med.schedule }} ({{ med.refills }} {{ t('refills left', 'ដងទៀត') }})</div>
+                        </div>
+                      }
+                    } @else {
+                      <div class="rbac-locked-box">
+                        🔒 <strong>{{ t('Doctor & Pharmacist Only', 'សម្រាប់វេជ្ជបណ្ឌិត និងឱសថការី') }}</strong>
+                        <div class="muted">{{ t('Only doctors and pharmacists can view medicines.', 'មានតែវេជ្ជបណ្ឌិត និងឱសថការីអាចមើលថ្នាំ។') }}</div>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+
+            @if (consentUnlocked && canViewDoctorNotes) {
+              <!-- 3 SIMPLE DOCTOR ACTION CARDS -->
+              <div class="clinical-grid">
+                <div class="clinical-box">
+                  <h3>+ {{ t('Doctor Note', 'កំណត់ត្រាពេទ្យ') }}</h3>
+                  <input [(ngModel)]="recTitle" [placeholder]="t('Diagnosis (e.g., Diabetes Check)', 'រោគវិនិច្ឆ័យ (ឧ. ពិនិត្យទឹកនោមផ្អែម)')" />
+                  <input [(ngModel)]="recNote" [placeholder]="t('Doctor note', 'កំណត់ចំណាំពេទ្យ')" />
+                  <button type="button" class="btn-primary" (click)="addRecord()">{{ t('Save Note', 'រក្សាទុក') }}</button>
+                </div>
+                <div class="clinical-box">
+                  <h3>+ {{ t('Lab Test', 'លទ្ធផលតេស្ត') }}</h3>
+                  <input [(ngModel)]="labName" [placeholder]="t('Test (e.g., Blood Sugar)', 'ឈ្មោះតេស្ត (ឧ. ជាតិស្ករ)')" />
+                  <input [(ngModel)]="labResult" [placeholder]="t('Result (e.g., 122 mg/dL)', 'លទ្ធផល (ឧ. 122 mg/dL)')" />
+                  <button type="button" class="btn-primary" (click)="orderLab()">{{ t('Save Lab', 'បញ្ចូលលទ្ធផល') }}</button>
+                </div>
+                <div class="clinical-box">
+                  <h3>+ {{ t('Prescribe Medicine', 'ចេញវេជ្ជបញ្ជា') }}</h3>
+                  <input [(ngModel)]="rxName" [placeholder]="t('Medicine (e.g., Metformin 500mg)', 'ឈ្មោះថ្នាំ (ឧ. Metformin 500mg)')" />
+                  <input [(ngModel)]="rxDose" [placeholder]="t('Dose (e.g., 1 tablet)', 'កម្រិត (ឧ. ១ គ្រាប់)')" />
+                  <button type="button" class="btn-primary" (click)="issueRx()">{{ t('Send Medicine', 'ផ្ញើវេជ្ជបញ្ជា') }}</button>
+                </div>
+              </div>
+            }
+          }
+        </section>
+      }
+
+      <!-- TAB 3: REFERRALS -->
+      @if (activeTab === 'referrals') {
+        <section class="panel anim-enter">
+          <div class="panel-header">
+            <h2>{{ t('Patient Referrals', 'ការបញ្ជូនអ្នកជំងឺ') }}</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>{{ t('Patient', 'អ្នកជំងឺ') }}</th>
+                  <th>{{ t('Route', 'ផ្លូវបញ្ជូន') }}</th>
+                  <th>{{ t('Urgency', 'ភាពបន្ទាន់') }}</th>
+                  <th>{{ t('Status', 'ស្ថានភាព') }}</th>
+                  <th>{{ t('Actions', 'សកម្មភាព') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (r of overview?.referrals ?? []; track r.id) {
+                  <tr>
+                    <td><strong>{{ r.memberName }}</strong><div class="muted">{{ r.healthId }}</div></td>
+                    <td><strong>{{ r.fromHospitalName }}</strong> → {{ r.toHospitalName }}</td>
+                    <td><strong>{{ r.urgency }}</strong><div class="muted">{{ r.reason }}</div></td>
+                    <td><span class="status-pill">{{ statusLabel(r.status) }}</span></td>
+                    <td>
+                      <div class="action-btns">
+                        <button type="button" class="btn-sm btn-green" (click)="handleReferral(r, 'Accepted')">{{ t('Accept', 'ទទួល') }}</button>
+                        <button type="button" class="btn-sm btn-blue" (click)="openTransferPatient(r.healthId, t('From ', 'មកពី ') + r.fromHospitalName)">{{ t('View Records', 'មើលប្រវត្តិ') }}</button>
+                        <button type="button" class="btn-sm btn-slate" (click)="handleReferral(r, 'Completed')">{{ t('Complete', 'បញ្ចប់') }}</button>
+                      </div>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr><td colspan="5" class="empty-cell">{{ t('No referrals', 'មិនមានការបញ្ជូនទេ') }}</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      }
+
+      <!-- TAB 4: HOSPITAL INFO & BEDS -->
+      @if (activeTab === 'integration') {
+        <section class="panel anim-enter">
+          <div class="panel-header">
+            <h2>{{ t('Hospital Info & Live Beds', 'ព័ត៌មានមន្ទីរពេទ្យ និងគ្រែទំនេរ') }}</h2>
+          </div>
+          <div class="ekyc-card">
+            <div class="ekyc-top">
+              <div>
+                <strong class="ekyc-name">{{ currentHospital.name }}</strong>
+                <div class="muted">{{ currentHospital.code }} • {{ currentHospital.license }}</div>
+              </div>
+              <span class="badge-green">✓ {{ t('Verified Hospital', 'មន្ទីរពេទ្យទទួលស្គាល់') }}</span>
+            </div>
+            <div class="ekyc-grid">
+              <div class="ekyc-field"><label>{{ t('MoH License', 'អាជ្ញាប័ណ្ណក្រសួង') }}</label><strong>{{ currentHospital.license }}</strong></div>
+              <div class="ekyc-field"><label>{{ t('Registration', 'លេខចុះបញ្ជី') }}</label><strong>{{ currentHospital.reg }}</strong></div>
+              <div class="ekyc-field"><label>{{ t('Connection', 'ការតភ្ជាប់') }}</label><strong>{{ t('Connected to MoH', 'ភ្ជាប់ជាមួយក្រសួង') }}</strong></div>
+            </div>
+            <div class="cap-editor">
+              <label>{{ t('ER Beds:', 'គ្រែទំនេរ៖') }} <input type="number" [(ngModel)]="editBeds" /></label>
+              <label>{{ t('Wait Time:', 'ពេលរង់ចាំ៖') }} <input type="text" [(ngModel)]="editWait" /></label>
+              <button type="button" class="btn-primary" (click)="saveCapacity()">{{ t('Update Capacity', 'រក្សាទុក') }}</button>
+            </div>
+          </div>
+        </section>
+      }
+    </main>
+  </div>
+
+  <!-- WALK-IN MODAL -->
+  @if (intakeOpen) {
+    <div class="modal-backdrop">
+      <div class="modal-card anim-enter">
+        <h3>+ {{ t('Walk-In Patient', 'ចុះឈ្មោះអ្នកជំងឺផ្ទាល់') }}</h3>
+        <input [(ngModel)]="intakeHealthId" [placeholder]="t('Health ID (e.g., PERSON-0001)', 'លេខសុខភាព (ឧ. PERSON-0001)')" />
+        <input [(ngModel)]="intakeFullName" [placeholder]="t('Full Name', 'ឈ្មោះពេញ')" />
+        <select [(ngModel)]="intakeCoverage" class="select-input" style="width: 100%;">
+          <option value="NSSF Member">{{ t('NSSF Member', 'សមាជិក ប.ស.ស.') }}</option>
+          <option value="IDPoor">{{ t('IDPoor', 'បណ្ណក្រីក្រ') }}</option>
+        </select>
+        <input [(ngModel)]="intakeDiagnosis" [placeholder]="t('Reason / Symptom', 'អាការៈ / មូលហេតុ')" />
+        <div class="modal-actions">
+          <button type="button" class="btn-outline" (click)="intakeOpen = false">{{ t('Cancel', 'បោះបង់') }}</button>
+          <button type="button" class="btn-primary" (click)="submitWalkIn()">{{ t('Register', 'ចុះឈ្មោះ') }}</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- CHAT MODAL -->
+  @if (chatAppt) {
+    <div class="modal-backdrop">
+      <div class="modal-card anim-enter">
+        <h3>{{ t('Chat', 'សារ') }} • {{ chatAppt.memberName }}</h3>
+        <div class="chat-box">
+          @for (m of chatMessages; track m.id) {
+            <div class="chat-msg" [class.chat-doc]="m.sender === 'doc'">{{ m.text }}</div>
+          }
+        </div>
+        <div class="ekyb-row">
+          <input [(ngModel)]="chatInput" [placeholder]="t('Type message...', 'សរសេរសារ...')" (keyup.enter)="sendChat()" />
+          <button type="button" class="btn-primary" (click)="sendChat()">{{ t('Send', 'ផ្ញើ') }}</button>
+        </div>
+        <button type="button" class="btn-outline" style="margin-top:8px;" (click)="chatAppt = null">{{ t('Close', 'បិទ') }}</button>
+      </div>
+    </div>
+  }
+
+  <!-- FINGERPRINT SCANNER MODAL -->
+  @if (fpModalOpen) {
+    <div class="modal-backdrop">
+      <div class="modal-card anim-enter" style="text-align:center;">
+        <h3>👆 {{ t('Fingerprint Scanner', 'ស្កេនម្រាមដៃ') }}</h3>
+        <p class="muted">{{ t('Ask senior patient to place finger on scanner', 'សូមឱ្យអ្នកជំងឺដាក់ម្រាមដៃលើម៉ាស៊ីនស្កេន') }}</p>
+        <div class="fp-scanner-box">
+          <svg class="fp-svg pulse-fp" viewBox="0 0 24 24" fill="none" stroke="#057a55" stroke-width="1.8">
+            <path d="M12 11c0 3.5-1.5 6.5-4 8" />
+            <path d="M16 11c0 4.5-2 8-5.5 10" />
+            <path d="M8 11a4 4 0 0 1 8 0c0 1.5-.5 3-1 4" />
+            <path d="M5 11a7 7 0 0 1 14 0c0 2.5-.8 5-2 7" />
+            <path d="M3 11a9 9 0 0 1 18 0" />
+          </svg>
+          <div class="fp-status">{{ t('Waiting for finger...', 'កំពុងរង់ចាំម្រាមដៃ...') }}</div>
+        </div>
+        <div class="modal-actions" style="justify-content:center;">
+          <button type="button" class="btn-outline" (click)="fpModalOpen = false">{{ t('Cancel', 'បោះបង់') }}</button>
+          <button type="button" class="btn-primary" (click)="confirmFingerprintUnlock()">✓ {{ t('Fingerprint Matched — Unlock', 'ផ្ទៀងផ្ទាត់រួច — បើកមើល') }}</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- PHONE QR + NEARBY BLUETOOTH MODAL (PLAIN LANGUAGE) -->
+  @if (qrModalOpen) {
+    <div class="modal-backdrop">
+      <div class="modal-card anim-enter" style="text-align:center;">
+        <h3>📱 {{ t('Scan Hospital QR', 'ស្កេន QR មន្ទីរពេទ្យ') }}</h3>
+        <div class="ble-beacon-pill">
+          {{ t('Bluetooth Connected (< 2m)', 'ភ្ជាប់ Bluetooth នៅជិត (< ២ម)') }}
+        </div>
+        <div class="muted" style="font-size: 12px;">
+          {{ t('Requested by:', 'ស្នើដោយ៖') }} <strong>{{ roleLabel(staffRole) }}</strong> ({{ activeStaff.name }})
+        </div>
+        <div class="qr-box">
+          @if (qrDataUrl) {
+            <img [src]="qrDataUrl" alt="CamHealth Consent QR" class="qr-svg" />
+          }
+          <div class="qr-code-label">{{ qrSessionCode }}</div>
+        </div>
+        <div class="modal-actions" style="justify-content:center;">
+          <button type="button" class="btn-outline" (click)="qrModalOpen = false">{{ t('Cancel', 'បោះបង់') }}</button>
+          <button type="button" class="btn-primary" (click)="confirmQrUnlock()">✓ {{ t('Approve & Unlock', 'អនុញ្ញាត និងបើកមើល') }}</button>
+        </div>
+      </div>
+    </div>
+  }
+}
