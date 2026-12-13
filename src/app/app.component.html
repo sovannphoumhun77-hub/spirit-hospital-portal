@@ -102,7 +102,7 @@
         <button type="button" class="sb-action-btn" (click)="intakeOpen = true">+ {{ t('Walk-In Patient', 'ចុះឈ្មោះផ្ទាល់') }}</button>
         <button type="button" class="sb-action-btn" (click)="activeTab = 'ekyc'">👤 {{ t('Find Patient', 'ស្វែងរកអ្នកជំងឺ') }}</button>
         <button type="button" class="sb-action-btn" (click)="leavePortal()">⇄ {{ t('Switch Hospital', 'ប្តូរមន្ទីរពេទ្យ') }}</button>
-        <a class="sb-action-link" href="http://localhost:4200" target="_blank" rel="noopener">🏛 {{ t('MoH Hub (:4200)', 'មជ្ឈមណ្ឌលក្រសួង (:4200)') }}</a>
+        <a class="sb-action-link" [href]="mohHubUrl" target="_blank" rel="noopener">🏛 {{ t('MoH Hub', 'មជ្ឈមណ្ឌលក្រសួង') }}</a>
       </div>
 
       <div class="sb-footer">

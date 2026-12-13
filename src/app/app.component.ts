@@ -810,4 +810,11 @@ export class AppComponent implements OnInit, OnDestroy {
       if (this.toastMsg === msg) this.toastMsg = '';
     }, 3000);
   }
+
+  get mohHubUrl(): string {
+    const isLocal =
+      typeof window !== 'undefined' &&
+      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+    return isLocal ? 'http://localhost:4200' : 'https://camhealth-portal.onrender.com';
+  }
 }
